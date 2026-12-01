@@ -1,0 +1,833 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Chá de Cozinha 💜 Luiz & Nathani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --l1:#9470C0; --l2:#B080D4; --l3:#CAAEE8; --l4:#E2D0F5; --l5:#F5EEF8;
+  --g1:#3A3A3A; --g2:#6A6A6A;
+  --verde:#2d7a3a; --verde-cl:#e8f5ea;
+  --laranja:#b85c00; --laranja-cl:#fff3e0;
+}
+body{font-family:'Josefin Sans',sans-serif;background:#EDE5F5;color:var(--g1);}
+
+/* ========== HEADER ========== */
+.header{background:linear-gradient(135deg,#F5EEF8 0%,#E8D5F5 100%);
+  padding:20px 16px 16px;text-align:center;border-bottom:1px solid var(--l3);}
+.header .logo{width:56px;height:56px;object-fit:contain;margin-bottom:8px;display:block;margin:0 auto 8px;}
+.header h1{font-family:'Great Vibes',cursive;font-size:2rem;color:var(--l1);line-height:1;}
+.header .sub{font-size:0.75rem;letter-spacing:4px;text-transform:uppercase;color:var(--l2);margin:4px 0 2px;}
+.header .data{font-size:0.75rem;color:var(--g2);letter-spacing:2px;}
+
+/* ========== PIX BANNER ========== */
+.pix-banner{background:#fff;border-left:3px solid var(--l1);
+  margin:12px 12px 0;border-radius:8px;padding:10px 14px;
+  display:flex;align-items:center;gap:10px;font-size:0.82rem;box-shadow:0 1px 4px rgba(0,0,0,.08);}
+.pix-banner strong{color:var(--l1);}
+
+/* ========== SECTION TITLE ========== */
+.section-title{padding:16px 12px 6px;font-size:0.7rem;font-weight:700;
+  letter-spacing:3px;text-transform:uppercase;color:var(--l1);}
+
+/* ========== VAQUINHA CARD ========== */
+.vaquinha-card{background:#fff;border-radius:14px;margin:0 12px 16px;
+  overflow:hidden;box-shadow:0 2px 12px rgba(148,112,192,.15);border:1px solid var(--l3);}
+.vaquinha-img{width:100%;height:240px;object-fit:contain;background:#FAF7F2;}
+.vaquinha-img-placeholder{width:100%;height:240px;background:linear-gradient(135deg,var(--l5),var(--l4));
+  display:flex;align-items:center;justify-content:center;font-size:4rem;}
+.vaquinha-body{padding:14px 16px;}
+.vaquinha-title{font-size:1.1rem;font-weight:700;color:var(--g1);margin-bottom:4px;}
+.vaquinha-desc{font-size:0.8rem;color:var(--g2);margin-bottom:12px;line-height:1.5;}
+.vaquinha-meta{display:flex;justify-content:space-between;font-size:0.78rem;margin-bottom:6px;}
+.vaquinha-meta .meta-label{color:var(--g2);}
+.vaquinha-meta .meta-val{font-weight:700;}
+.meta-val.arrecadado{color:var(--verde);}
+.meta-val.falta{color:var(--l1);}
+.progress-bar{height:10px;background:var(--l4);border-radius:8px;overflow:hidden;margin-bottom:12px;}
+.progress-fill{height:100%;background:linear-gradient(to right,var(--l2),var(--l1));border-radius:8px;transition:width .5s;}
+.contribuidores{margin-bottom:12px;}
+.contribuidores h4{font-size:0.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--l1);margin-bottom:6px;}
+.contrib-list{max-height:100px;overflow-y:auto;}
+.contrib-item{display:flex;justify-content:space-between;padding:4px 0;
+  border-bottom:0.5px solid var(--l4);font-size:0.8rem;}
+.contrib-item .cname{color:var(--g1);font-weight:600;}
+.contrib-item .cval{color:var(--verde);}
+.btn-contribuir{width:100%;padding:11px;background:var(--l1);color:#fff;border:none;
+  border-radius:8px;cursor:pointer;font-weight:700;font-size:0.9rem;font-family:'Josefin Sans',sans-serif;}
+
+/* ========== PRODUTOS GRID ========== */
+.produtos-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 80px;}
+
+/* ========== PRODUCT CARD ========== */
+.prod-card{background:#fff;border-radius:12px;overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,.08);position:relative;}
+.prod-img{width:100%;height:100px;object-fit:cover;background:linear-gradient(135deg,var(--l5),var(--l4));}
+.prod-img-placeholder{width:100%;height:100px;background:linear-gradient(135deg,var(--l5),var(--l4));
+  display:flex;align-items:center;justify-content:center;font-size:2.5rem;}
+.prod-body{padding:10px 10px 8px;}
+.prod-nome{font-size:0.82rem;font-weight:700;color:var(--g1);margin-bottom:2px;line-height:1.3;}
+.prod-desc{font-size:0.7rem;color:var(--g2);margin-bottom:6px;line-height:1.4;}
+.prod-preco{font-size:0.9rem;font-weight:700;color:var(--l1);margin-bottom:8px;}
+
+/* Status badge */
+.badge{position:absolute;top:6px;left:6px;padding:3px 8px;border-radius:6px;
+  font-size:0.65rem;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;}
+.badge.disponivel{background:var(--l1);color:#fff;}
+.badge.comprado{background:var(--verde);color:#fff;}
+
+/* Comprado overlay */
+.comprado-overlay{position:absolute;inset:0;background:rgba(45,122,58,.08);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  pointer-events:none;}
+.comprado-name{font-size:0.75rem;font-weight:700;color:var(--verde);
+  background:#fff;padding:4px 8px;border-radius:6px;text-align:center;
+  box-shadow:0 1px 4px rgba(0,0,0,.12);max-width:90%;}
+
+/* Buttons */
+.prod-btns{display:flex;flex-direction:column;gap:5px;}
+.btn-loja{padding:7px;background:var(--l5);color:var(--l1);border:1px solid var(--l3);
+  border-radius:6px;cursor:pointer;font-size:0.72rem;font-weight:600;text-align:center;
+  text-decoration:none;display:block;}
+.btn-pix{padding:7px;background:var(--l1);color:#fff;border:none;
+  border-radius:6px;cursor:pointer;font-size:0.72rem;font-weight:600;}
+.btn-disabled{opacity:.5;cursor:not-allowed;pointer-events:none;}
+
+/* ========== MODALS ========== */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);
+  z-index:1000;align-items:center;justify-content:center;padding:16px;}
+.modal-overlay.show{display:flex;}
+.modal{background:#fff;border-radius:16px;padding:22px 18px;max-width:360px;width:100%;
+  position:relative;animation:slideUp .25s;}
+@keyframes slideUp{from{transform:translateY(30px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal .close{position:absolute;top:12px;right:14px;background:none;border:none;
+  font-size:1.3rem;cursor:pointer;color:#999;}
+.modal h2{font-size:1rem;font-weight:800;color:var(--l1);margin-bottom:12px;}
+.modal-pix-box{background:var(--l5);border-radius:10px;padding:12px;margin:10px 0;}
+.modal-pix-box p{font-size:0.75rem;color:var(--g2);margin-bottom:2px;}
+.modal-pix-box strong{font-size:0.95rem;display:block;}
+.btn-copy{width:100%;margin-top:8px;padding:8px;background:var(--l1);color:#fff;
+  border:none;border-radius:6px;cursor:pointer;font-size:0.82rem;font-weight:600;}
+.modal input[type=text],.modal input[type=number]{
+  width:100%;padding:10px;border:1.5px solid #ddd;border-radius:8px;
+  font-size:0.9rem;margin-bottom:8px;font-family:'Josefin Sans',sans-serif;}
+.modal input:focus{outline:none;border-color:var(--l1);}
+.btn-confirmar{width:100%;padding:12px;background:var(--l1);color:#fff;border:none;
+  border-radius:8px;cursor:pointer;font-weight:700;font-size:0.95rem;
+  font-family:'Josefin Sans',sans-serif;}
+.btn-confirmar:disabled{opacity:.5;cursor:not-allowed;}
+.sugestoes{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.sug-btn{padding:5px 10px;background:var(--l5);color:var(--l1);border:1px solid var(--l3);
+  border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;}
+
+/* ========== ADMIN ========== */
+.admin-btn{position:fixed;bottom:16px;right:16px;width:44px;height:44px;
+  border-radius:50%;background:var(--l1);color:#fff;border:none;cursor:pointer;
+  font-size:1.1rem;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:900;}
+.admin-section{margin-bottom:12px;}
+.admin-section h3{font-size:0.8rem;letter-spacing:2px;text-transform:uppercase;
+  color:var(--l1);margin-bottom:8px;}
+.admin-item{display:flex;align-items:center;gap:8px;padding:7px 0;
+  border-bottom:1px solid #f0f0f0;font-size:0.82rem;}
+.admin-item .ai-info{flex:1;}
+.admin-item .ai-nome{font-weight:600;}
+.admin-item .ai-status{font-size:0.7rem;color:var(--g2);}
+.btn-entregue{padding:4px 8px;background:var(--verde);color:#fff;border:none;
+  border-radius:4px;cursor:pointer;font-size:0.7rem;font-weight:600;}
+.btn-liberar{padding:4px 8px;background:#e53935;color:#fff;border:none;
+  border-radius:4px;cursor:pointer;font-size:0.7rem;font-weight:600;}
+.btn-add-prod{width:100%;padding:10px;margin-top:8px;background:var(--l1);color:#fff;
+  border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.85rem;}
+.form-add{display:none;border:1px solid var(--l3);border-radius:8px;padding:12px;margin-top:8px;}
+.form-add input,.form-add select,.form-add textarea{
+  width:100%;padding:7px;border:1px solid #ddd;border-radius:6px;
+  margin-bottom:6px;font-size:0.82rem;font-family:'Josefin Sans',sans-serif;}
+.form-add label{font-size:0.75rem;color:var(--g2);display:block;margin-bottom:2px;}
+
+/* Toast */
+.toast{position:fixed;bottom:72px;left:50%;transform:translateX(-50%);
+  background:#333;color:#fff;padding:10px 20px;border-radius:8px;
+  font-size:0.85rem;opacity:0;transition:.3s;z-index:2000;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<div class="header">
+  <img src="iniciais.png" class="logo" alt="L&N" />
+  <h1>Chá de Cozinha</h1>
+  <div class="sub">Luiz <span style="font-family:'Great Vibes',cursive;font-size:1.2em;">&#38;</span> Nathani</div>
+  <div class="data">06 · 02 · 2027</div>
+</div>
+
+<!-- ========== PIX BANNER ========== -->
+<div class="pix-banner">
+  💜 <div>PIX: <strong>(61) 99569-2496</strong> — Nathani Rodrigues de Araujo<br>
+  <span style="font-size:0.72rem;color:var(--g2);">Informe o nome do presente no comprovante</span></div>
+</div>
+
+<!-- ========== VAQUINHA ========== -->
+<div class="section-title">🍲 Vaquinha do Jogo de Panelas</div>
+
+<div class="vaquinha-card" id="vaquinha-card">
+  <div class="vaquinha-img-placeholder" id="vaquinha-img">🍲</div>
+  <div class="vaquinha-body">
+    <div class="vaquinha-title" id="vaquinha-nome">Conjunto Jogo de Panelas Cerâmica Antiaderente 14 Peças</div>
+    <div class="vaquinha-desc" id="vaquinha-desc">Revestimento cerâmico antiaderente 25mm · 14 peças · ideal para indução. Ajude a presentear o casal com o jogo de panelas dos sonhos! 💜</div>
+
+    <div class="vaquinha-meta">
+      <span class="meta-label">Meta</span>
+      <span class="meta-val" id="v-meta">R$ 500,00</span>
+    </div>
+    <div class="vaquinha-meta">
+      <span class="meta-label">Arrecadado</span>
+      <span class="meta-val arrecadado" id="v-arrecadado">R$ 0,00</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="v-progress" style="width:0%"></div>
+    </div>
+    <div class="vaquinha-meta">
+      <span class="meta-label">Faltam</span>
+      <span class="meta-val falta" id="v-falta">R$ 500,00</span>
+    </div>
+
+    <div class="contribuidores" id="v-contrib-section">
+      <h4>Contribuidores</h4>
+      <div class="contrib-list" id="v-contrib-list">
+        <p style="font-size:0.78rem;color:#aaa;padding:4px 0;">Nenhuma contribuição ainda 💜</p>
+      </div>
+    </div>
+
+    <button class="btn-contribuir" onclick="abrirVaquinha()">💜 Contribuir para o Jogo de Panelas</button>
+    <a href="https://www.mercadolivre.com.br/conjunto-jogo-panelas-ceramica-antiaderente-14-pecas-25mm/up/MLBU4366488403?pdp_filters=item_id%3AMLB7216082564" target="_blank"
+       style="display:block;margin-top:8px;padding:10px;background:#fff3e0;color:#b85c00;border:1px solid #f9a825;border-radius:8px;text-align:center;font-weight:700;font-size:0.85rem;text-decoration:none;">
+      🛒 Ver no Mercado Livre
+    </a>
+  </div>
+</div>
+
+<!-- ========== PRODUTOS ========== -->
+<div class="section-title">🎁 Lista de Presentes</div>
+
+<div class="produtos-grid" id="produtos-grid">
+  <div style="grid-column:1/-1;text-align:center;padding:20px;color:#aaa;font-size:0.85rem;">
+    Carregando presentes...
+  </div>
+</div>
+
+<!-- ========== MODAL PIX (item único) ========== -->
+<div class="modal-overlay" id="pixModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('pixModal')">✕</button>
+    <h2 id="pix-title">Presentear</h2>
+    <div style="font-size:0.8rem;color:var(--g2);margin-bottom:8px;" id="pix-preco-label"></div>
+    <div class="modal-pix-box">
+      <p>Chave PIX (telefone)</p>
+      <strong>(61) 99569-2496</strong>
+      <p style="margin-top:6px;">Nome: Nathani Rodrigues de Araujo</p>
+      <p>Valor: <strong id="pix-valor"></strong></p>
+      <button class="btn-copy" onclick="copyPix()">📋 Copiar chave PIX</button>
+    </div>
+    <label style="font-size:0.78rem;color:var(--g2);display:block;margin-bottom:4px;">Seu nome completo *</label>
+    <input type="text" id="pix-nome" placeholder="Como você quer ser lembrado(a)?" maxlength="50">
+    <button class="btn-confirmar" id="pix-btn" onclick="confirmarPix()">✅ Registrar meu presente</button>
+    <p style="font-size:0.72rem;color:#aaa;text-align:center;margin-top:8px;line-height:1.4;">
+      Faça o PIX com o valor acima e clique em registrar para aparecer como presenteador(a) 💜
+    </p>
+  </div>
+</div>
+
+<!-- ========== MODAL VAQUINHA ========== -->
+<div class="modal-overlay" id="vaquinhaModal">
+  <div class="modal">
+    <button class="close" onclick="closeModal('vaquinhaModal')">✕</button>
+    <h2>💜 Contribuir para o Jogo de Panelas</h2>
+    <div class="modal-pix-box">
+      <p>Chave PIX (telefone)</p>
+      <strong>(61) 99569-2496</strong>
+      <p style="margin-top:6px;">Nome: Nathani Rodrigues de Araujo</p>
+    </div>
+    <label style="font-size:0.78rem;color:var(--g2);display:block;margin-bottom:6px;">Escolha um valor ou digite outro:</label>
+    <div class="sugestoes">
+      <button class="sug-btn" onclick="setSug(25)">R$ 25</button>
+      <button class="sug-btn" onclick="setSug(50)">R$ 50</button>
+      <button class="sug-btn" onclick="setSug(100)">R$ 100</button>
+      <button class="sug-btn" onclick="setSug(200)">R$ 200</button>
+    </div>
+    <label style="font-size:0.78rem;color:var(--g2);display:block;margin-bottom:4px;">Valor (R$) *</label>
+    <input type="number" id="v-valor" placeholder="Ex: 50" min="1" max="9999">
+    <label style="font-size:0.78rem;color:var(--g2);display:block;margin-bottom:4px;">Seu nome *</label>
+    <input type="text" id="v-nome" placeholder="Seu nome completo" maxlength="50">
+    <button class="btn-confirmar" id="v-btn" onclick="confirmarVaquinha()">✅ Registrar contribuição</button>
+  </div>
+</div>
+
+<!-- ========== MODAL ADMIN ========== -->
+<div class="modal-overlay" id="adminModal">
+  <div class="modal" style="max-height:85vh;overflow-y:auto;">
+    <button class="close" onclick="closeModal('adminModal')">✕</button>
+    <h2 style="color:var(--l1);">⚙️ Admin</h2>
+
+    <div id="adminLogin">
+      <input type="password" id="adminPwd" placeholder="Senha admin" style="width:100%;padding:9px;border:1.5px solid #ddd;border-radius:8px;margin-bottom:8px;">
+      <button onclick="checkAdmin()" style="width:100%;padding:10px;background:var(--l1);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;">Entrar</button>
+    </div>
+
+    <div id="adminContent" style="display:none;">
+
+      <!-- VAQUINHA ADMIN -->
+      <div class="admin-section">
+        <h3>🍲 Vaquinha</h3>
+        <div style="display:flex;gap:8px;margin-bottom:8px;align-items:center;">
+          <span style="font-size:0.82rem;color:var(--g2);">Meta atual:</span>
+          <input type="number" id="admin-meta" style="width:100px;padding:5px;border:1px solid #ddd;border-radius:6px;font-size:0.82rem;">
+          <button onclick="updateMeta()" style="padding:5px 10px;background:var(--l1);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.78rem;font-weight:600;">Salvar</button>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;">
+          <span style="font-size:0.82rem;color:var(--g2);">Foto URL:</span>
+          <input type="text" id="admin-vaq-img" placeholder="https://..." style="flex:1;padding:5px;border:1px solid #ddd;border-radius:6px;font-size:0.78rem;">
+          <button onclick="updateVaqImg()" style="padding:5px 8px;background:var(--l1);color:#fff;border:none;border-radius:6px;cursor:pointer;font-size:0.78rem;">OK</button>
+        </div>
+        <div class="contrib-list" id="admin-contribs" style="max-height:150px;overflow-y:auto;"></div>
+      </div>
+
+      <!-- PRESENTES ADMIN -->
+      <div class="admin-section">
+        <h3>🎁 Presentes</h3>
+        <div id="admin-lista-produtos"></div>
+        <button class="btn-add-prod" onclick="toggleFormAdd()">➕ Adicionar produto</button>
+        <div class="form-add" id="form-add">
+          <label>Nome do produto *</label>
+          <input type="text" id="fa-nome" placeholder="Ex: Liquidificador">
+          <label>Descrição</label>
+          <input type="text" id="fa-desc" placeholder="Ex: 500W, 10 velocidades">
+          <label>Preço (R$) *</label>
+          <input type="number" id="fa-preco" placeholder="Ex: 150">
+          <label>Link da loja (opcional)</label>
+          <input type="text" id="fa-loja" placeholder="https://...">
+          <label>Foto do produto</label>
+          <input type="file" id="fa-file" accept="image/*" onchange="previewFotoAdmin(this)"
+            style="width:100%;padding:7px;border:1px solid #ddd;border-radius:6px;margin-bottom:6px;font-size:0.82rem;">
+          <div id="fa-preview" style="display:none;margin-bottom:6px;text-align:center;">
+            <img id="fa-preview-img" style="max-height:120px;border-radius:8px;border:1px solid var(--l3);">
+          </div>
+          <label style="color:#aaa;">Ou cole URL da foto:</label>
+          <input type="text" id="fa-img" placeholder="https://...">
+          <button onclick="adicionarProduto()" style="width:100%;padding:9px;background:var(--l1);color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:700;font-size:0.85rem;">Salvar Produto</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ========== MODAL EDITAR PRODUTO ========== -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal" style="max-height:85vh;overflow-y:auto;">
+    <button class="close" onclick="closeModal('editModal')">✕</button>
+    <h2 style="color:var(--l1);">✏️ Editar Produto</h2>
+    <input type="hidden" id="edit-id">
+    <div class="form-add" style="display:block;border:none;padding:0;margin:0;">
+      <label>Nome *</label>
+      <input type="text" id="edit-nome">
+      <label>Descrição</label>
+      <input type="text" id="edit-desc">
+      <label>Preço (R$) *</label>
+      <input type="number" id="edit-preco">
+      <label>Link da loja (opcional)</label>
+      <input type="text" id="edit-loja" placeholder="https://...">
+      <label>Foto do produto</label>
+      <input type="file" id="edit-file" accept="image/*" onchange="previewFotoEdit(this)"
+        style="width:100%;padding:7px;border:1px solid #ddd;border-radius:6px;margin-bottom:6px;font-size:0.82rem;">
+      <div id="edit-preview" style="margin-bottom:6px;text-align:center;">
+        <img id="edit-preview-img" style="max-height:120px;border-radius:8px;border:1px solid var(--l3);display:none;">
+      </div>
+      <label style="color:#aaa;">Ou cole URL da foto:</label>
+      <input type="text" id="edit-img" placeholder="https://...">
+      <button onclick="salvarEdicao()" style="width:100%;padding:11px;background:var(--l1);color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:0.95rem;margin-top:4px;">💾 Salvar Alterações</button>
+    </div>
+  </div>
+</div>
+
+<button class="admin-btn" onclick="openAdmin()" title="Admin">⚙️</button>
+<div class="toast" id="toast"></div>
+
+<!-- ========== SCRIPT ========== -->
+<script>
+// ═══════════════════════════════════════
+//  JSONBIN CONFIG
+// ═══════════════════════════════════════
+const BIN_ID  = '6b0ece839ae09061bb8efd7a';
+const BIN_KEY = '$2a$10$R2BPMJc60QFzb1yGTlrhduifn76SDegvhKR5l7uxy2wEMZs65Ol3q';
+const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+const ADMIN_PASSWORD = 'naty2027';
+
+// ═══════════════════════════════════════
+//  PRODUTOS PADRÃO (edite aqui ou via Admin)
+// ═══════════════════════════════════════
+const PRODUTOS_PADRAO = [
+  { id:'airfryer',   nome:'Air Fryer',           desc:'Para pratos saudáveis e deliciosos',   preco:350,  emoji:'🍟', loja:null, img:null },
+  { id:'batedeira',  nome:'Batedeira Planetária', desc:'Ideal para bolos e sobremesas',        preco:280,  emoji:'🎂', loja:null, img:null },
+  { id:'liquidif',   nome:'Liquidificador',       desc:'Potente, para sucos e vitaminas',      preco:150,  emoji:'🥤', loja:null, img:null },
+  { id:'talheres',   nome:'Jogo de Talheres',     desc:'Conjunto completo para 12 pessoas',    preco:120,  emoji:'🍴', loja:null, img:null },
+  { id:'pratos',     nome:'Jogo de Pratos',       desc:'Conjunto para 6 pessoas',              preco:150,  emoji:'🍽️', loja:null, img:null },
+  { id:'copos',      nome:'Jogo de Copos',        desc:'12 copos de vidro temperado',          preco:80,   emoji:'🥃', loja:null, img:null },
+  { id:'xic',        nome:'Jogo de Xícaras',      desc:'Para o café da manhã perfeito',        preco:90,   emoji:'☕', loja:null, img:null },
+  { id:'chaleira',   nome:'Chaleira Elétrica',    desc:'Esquenta água em minutos',              preco:120,  emoji:'🫖', loja:null, img:null },
+  { id:'espremedor', nome:'Espremedor de Frutas', desc:'Para sucos naturais fresquinhos',      preco:60,   emoji:'🍊', loja:null, img:null },
+  { id:'potes',      nome:'Jogo de Potes',        desc:'Para organizar a despensa',            preco:80,   emoji:'🫙', loja:null, img:null },
+  { id:'toalha',     nome:'Toalha de Mesa',       desc:'Conjunto de mesa + 6 guardanapos',     preco:70,   emoji:'🪣', loja:null, img:null },
+  { id:'faca',       nome:'Conjunto de Facas',    desc:'Kit profissional com suporte',         preco:160,  emoji:'🔪', loja:null, img:null },
+];
+
+// ═══════════════════════════════════════
+//  ESTADO
+// ═══════════════════════════════════════
+let data = { itens:{}, vaquinha:{meta:410,arrecadado:0,contribuicoes:[],img:null,loja:'https://www.mercadolivre.com.br/conjunto-jogo-panelas-ceramica-antiaderente-14-pecas-25mm/up/MLBU4366488403?pdp_filters=item_id%3AMLB7216082564'}, produtos:[] };
+let pixItem = null;
+
+// ═══════════════════════════════════════
+//  API JSONBIN
+// ═══════════════════════════════════════
+async function readBin() {
+  try {
+    const r = await fetch(BIN_URL, { headers:{'X-Master-Key':BIN_KEY} });
+    return (await r.json()).record || null;
+  } catch(e) { return null; }
+}
+async function writeBin(d) {
+  try {
+    await fetch(BIN_URL, { method:'PUT',
+      headers:{'Content-Type':'application/json','X-Master-Key':BIN_KEY},
+      body: JSON.stringify(d)
+    });
+  } catch(e) { console.error('Erro ao salvar',e); }
+}
+
+// ═══════════════════════════════════════
+//  INICIALIZAÇÃO
+// ═══════════════════════════════════════
+window.addEventListener('DOMContentLoaded', async () => {
+  showToast('🔄 Carregando lista...');
+  const remote = await readBin();
+  if (remote) {
+    data = remote;
+    if (!data.produtos || data.produtos.length === 0) {
+      data.produtos = PRODUTOS_PADRAO;
+    }
+    if (!data.vaquinha) data.vaquinha = {meta:500,arrecadado:0,contribuicoes:[]};
+  } else {
+    data.produtos = PRODUTOS_PADRAO;
+  }
+  renderVaquinha();
+  renderProdutos();
+  showToast('✅ Lista carregada!');
+
+  // Atualiza a cada 20s para ver novos presentes em tempo real
+  setInterval(async () => {
+    const fresh = await readBin();
+    if (fresh) {
+      data.itens    = fresh.itens    || {};
+      data.vaquinha = fresh.vaquinha || data.vaquinha;
+      data.produtos = fresh.produtos || data.produtos;
+      renderVaquinha();
+      renderProdutos();
+    }
+  }, 20000);
+});
+
+// ═══════════════════════════════════════
+//  RENDER VAQUINHA
+// ═══════════════════════════════════════
+function renderVaquinha() {
+  const v = data.vaquinha;
+  const meta = v.meta || 500;
+  const arr = v.arrecadado || 0;
+  const pct = Math.min(100, Math.round(arr/meta*100));
+
+  document.getElementById('v-meta').textContent = fmt(meta);
+  document.getElementById('v-arrecadado').textContent = fmt(arr);
+  document.getElementById('v-falta').textContent = fmt(Math.max(0, meta-arr));
+  document.getElementById('v-progress').style.width = pct+'%';
+
+  if (v.img) {
+    const imgEl = document.getElementById('vaquinha-img');
+    imgEl.innerHTML = '';
+    imgEl.className = 'vaquinha-img';
+    const img = document.createElement('img');
+    img.src = v.img; img.className = 'vaquinha-img'; img.alt = 'Jogo de panelas';
+    imgEl.replaceWith(img);
+  }
+
+  const list = document.getElementById('v-contrib-list');
+  if (!v.contribuicoes || v.contribuicoes.length === 0) {
+    list.innerHTML = '<p style="font-size:0.78rem;color:#aaa;padding:4px 0;">Nenhuma contribuição ainda 💜</p>';
+  } else {
+    list.innerHTML = [...v.contribuicoes].reverse().map(c =>
+      `<div class="contrib-item"><span class="cname">${c.nome}</span><span class="cval">${fmt(c.valor)}</span></div>`
+    ).join('');
+  }
+}
+
+// ═══════════════════════════════════════
+//  RENDER PRODUTOS
+// ═══════════════════════════════════════
+function renderProdutos() {
+  const grid = document.getElementById('produtos-grid');
+  if (!data.produtos || data.produtos.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:#aaa;">Nenhum presente cadastrado ainda 💜</div>';
+    return;
+  }
+
+  grid.innerHTML = data.produtos.map(p => {
+    const compra = data.itens[p.id];
+    const comprado = compra && compra.status === 'comprado';
+    const nome = comprado ? compra.nome : '';
+
+    const imgHtml = p.img
+      ? `<img src="${p.img}" class="prod-img" alt="${p.nome}" onerror="this.className='prod-img-placeholder';this.innerHTML='${p.emoji}';">`
+      : `<div class="prod-img-placeholder">${p.emoji||'🎁'}</div>`;
+
+    const btns = comprado
+      ? `<div style="text-align:center;padding:4px 0;font-size:0.78rem;color:var(--verde);font-weight:700;">✅ Presenteado!</div>`
+      : `<div class="prod-btns">
+          ${p.loja ? `<a href="${p.loja}" target="_blank" class="btn-loja">🏪 Ver na Loja</a>` : ''}
+          <button class="btn-pix" onclick="abrirPix('${p.id}')">💜 Presentear via PIX</button>
+        </div>`;
+
+    return `<div class="prod-card">
+      ${imgHtml}
+      <span class="badge ${comprado?'comprado':'disponivel'}">${comprado?'✅ Comprado':'Disponível'}</span>
+      ${comprado ? `<div style="padding:4px 10px;background:var(--verde-cl);"><div style="font-size:0.72rem;color:var(--verde);font-weight:700;">💚 ${nome}</div></div>` : ''}
+      <div class="prod-body">
+        <div class="prod-nome">${p.nome}</div>
+        <div class="prod-desc">${p.desc||''}</div>
+        <div class="prod-preco">${fmt(p.preco)}</div>
+        ${btns}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+//  PIX ITEM
+// ═══════════════════════════════════════
+function abrirPix(id) {
+  const p = data.produtos.find(x=>x.id===id);
+  if (!p) return;
+  if (data.itens[id] && data.itens[id].status === 'comprado') {
+    showToast('Este presente já foi escolhido! 💚');
+    return;
+  }
+  pixItem = p;
+  document.getElementById('pix-title').textContent = `Presentear: ${p.nome}`;
+  document.getElementById('pix-preco-label').textContent = p.desc || '';
+  document.getElementById('pix-valor').textContent = fmt(p.preco);
+  document.getElementById('pix-nome').value = '';
+  document.getElementById('pix-btn').disabled = false;
+  document.getElementById('pix-btn').textContent = '✅ Registrar meu presente';
+  document.getElementById('pixModal').classList.add('show');
+}
+
+async function confirmarPix() {
+  const nome = document.getElementById('pix-nome').value.trim();
+  if (!nome) { showToast('Por favor, informe seu nome! 👆'); return; }
+  document.getElementById('pix-btn').disabled = true;
+  document.getElementById('pix-btn').textContent = 'Salvando...';
+
+  // Re-verifica
+  const fresh = await readBin();
+  if (fresh && fresh.itens && fresh.itens[pixItem.id] && fresh.itens[pixItem.id].status === 'comprado') {
+    document.getElementById('pix-btn').disabled = false;
+    document.getElementById('pix-btn').textContent = '✅ Registrar meu presente';
+    closeModal('pixModal');
+    showToast('⚠️ Alguém acabou de escolher esse presente! Escolha outro.');
+    if (fresh) data = fresh;
+    renderProdutos();
+    return;
+  }
+
+  if (fresh) { data.itens = fresh.itens || {}; data.vaquinha = fresh.vaquinha || data.vaquinha; }
+  data.itens[pixItem.id] = { status:'comprado', nome, ts:Date.now() };
+  await writeBin(data);
+  closeModal('pixModal');
+  renderProdutos();
+  showToast(`💜 Obrigada, ${nome}! Que presente incrível! 🎁`);
+}
+
+// ═══════════════════════════════════════
+//  VAQUINHA
+// ═══════════════════════════════════════
+function abrirVaquinha() {
+  document.getElementById('v-valor').value = '';
+  document.getElementById('v-nome').value = '';
+  document.getElementById('v-btn').disabled = false;
+  document.getElementById('v-btn').textContent = '✅ Registrar contribuição';
+  document.getElementById('vaquinhaModal').classList.add('show');
+}
+
+function setSug(val) {
+  document.getElementById('v-valor').value = val;
+}
+
+async function confirmarVaquinha() {
+  const nome = document.getElementById('v-nome').value.trim();
+  const valor = parseFloat(document.getElementById('v-valor').value);
+  if (!nome) { showToast('Por favor, informe seu nome! 👆'); return; }
+  if (!valor || valor <= 0) { showToast('Por favor, informe um valor válido! 👆'); return; }
+
+  document.getElementById('v-btn').disabled = true;
+  document.getElementById('v-btn').textContent = 'Salvando...';
+
+  const fresh = await readBin();
+  if (fresh) data = fresh;
+  if (!data.vaquinha) data.vaquinha = {meta:500,arrecadado:0,contribuicoes:[]};
+  if (!data.vaquinha.contribuicoes) data.vaquinha.contribuicoes = [];
+
+  data.vaquinha.contribuicoes.push({ nome, valor, ts:Date.now() });
+  data.vaquinha.arrecadado = (data.vaquinha.arrecadado||0) + valor;
+
+  await writeBin(data);
+  closeModal('vaquinhaModal');
+  renderVaquinha();
+  showToast(`💜 Muito obrigada, ${nome}! Contribuição de ${fmt(valor)} registrada! 🍲`);
+}
+
+// ═══════════════════════════════════════
+//  ADMIN
+// ═══════════════════════════════════════
+function openAdmin() {
+  document.getElementById('adminModal').classList.add('show');
+  document.getElementById('adminPwd').value = '';
+  document.getElementById('adminContent').style.display = 'none';
+  document.getElementById('adminLogin').style.display = 'block';
+}
+
+function checkAdmin() {
+  if (document.getElementById('adminPwd').value === ADMIN_PASSWORD) {
+    document.getElementById('adminLogin').style.display = 'none';
+    document.getElementById('adminContent').style.display = 'block';
+    document.getElementById('admin-meta').value = data.vaquinha.meta || 500;
+    renderAdminContribs();
+    renderAdminProdutos();
+  } else { showToast('Senha incorreta ❌'); }
+}
+
+function renderAdminContribs() {
+  const el = document.getElementById('admin-contribs');
+  const contribs = data.vaquinha.contribuicoes || [];
+  if (!contribs.length) { el.innerHTML = '<p style="font-size:0.78rem;color:#aaa;">Sem contribuições</p>'; return; }
+  el.innerHTML = [...contribs].map((c,i) =>
+    `<div class="admin-item">
+      <div class="ai-info"><div class="ai-nome">${c.nome}</div><div class="ai-status">${fmt(c.valor)}</div></div>
+      <button class="btn-liberar" onclick="removerContrib(${i})">🗑</button>
+    </div>`
+  ).join('');
+}
+
+function renderAdminProdutos() {
+  const el = document.getElementById('admin-lista-produtos');
+  el.innerHTML = (data.produtos||[]).map((p,i) => {
+    const compra = data.itens[p.id];
+    const imgPreview = p.img ? `<img src="${p.img}" style="width:32px;height:32px;object-fit:cover;border-radius:4px;margin-right:4px;">` : `<span style="font-size:1.2rem;margin-right:4px;">${p.emoji||'🎁'}</span>`;
+    return `<div class="admin-item">
+      ${imgPreview}
+      <div class="ai-info">
+        <div class="ai-nome">${p.nome} · ${fmt(p.preco)}</div>
+        <div class="ai-status">${compra ? '✅ ' + compra.nome : 'Disponível'}</div>
+      </div>
+      <button onclick="abrirEditar('${p.id}')" style="padding:4px 8px;background:#1565C0;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.7rem;font-weight:600;">✏️</button>
+      ${!compra ? `<button class="btn-entregue" onclick="marcarEntregue('${p.id}')">✅</button>` : ''}
+      <button class="btn-liberar" onclick="liberarProduto('${p.id}')">🗑</button>
+    </div>`;
+  }).join('');
+}
+
+async function updateMeta() {
+  const v = parseFloat(document.getElementById('admin-meta').value);
+  if (!v || v <= 0) return;
+  data.vaquinha.meta = v;
+  await writeBin(data);
+  renderVaquinha();
+  showToast('Meta atualizada!');
+}
+
+async function updateVaqImg() {
+  const url = document.getElementById('admin-vaq-img').value.trim();
+  data.vaquinha.img = url;
+  await writeBin(data);
+  renderVaquinha();
+  showToast('Foto da vaquinha atualizada!');
+}
+
+async function removerContrib(idx) {
+  if (!confirm('Remover esta contribuição?')) return;
+  const c = data.vaquinha.contribuicoes[idx];
+  data.vaquinha.contribuicoes.splice(idx,1);
+  data.vaquinha.arrecadado = Math.max(0,(data.vaquinha.arrecadado||0) - c.valor);
+  await writeBin(data);
+  renderVaquinha(); renderAdminContribs();
+  showToast('Contribuição removida');
+}
+
+async function marcarEntregue(id) {
+  if (!data.itens[id]) {
+    const nome = prompt('Nome de quem entregou:');
+    if (!nome) return;
+    data.itens[id] = { status:'comprado', nome, ts:Date.now() };
+  }
+  await writeBin(data);
+  renderProdutos(); renderAdminProdutos();
+  showToast('Marcado como entregue ✅');
+}
+
+async function liberarProduto(id) {
+  if (!confirm('Liberar este presente?')) return;
+  delete data.itens[id];
+  await writeBin(data);
+  renderProdutos(); renderAdminProdutos();
+  showToast('Presente liberado 🔓');
+}
+
+function toggleFormAdd() {
+  const f = document.getElementById('form-add');
+  f.style.display = f.style.display === 'block' ? 'none' : 'block';
+}
+
+function abrirEditar(id) {
+  const p = (data.produtos||[]).find(x=>x.id===id);
+  if (!p) return;
+  document.getElementById('edit-id').value   = id;
+  document.getElementById('edit-nome').value  = p.nome  || '';
+  document.getElementById('edit-desc').value  = p.desc  || '';
+  document.getElementById('edit-preco').value = p.preco || '';
+  document.getElementById('edit-loja').value  = p.loja  || '';
+  document.getElementById('edit-img').value   = p.img && !p.img.startsWith('data:') ? p.img : '';
+  const prevImg = document.getElementById('edit-preview-img');
+  if (p.img) { prevImg.src = p.img; prevImg.style.display = 'block'; }
+  else { prevImg.style.display = 'none'; }
+  document.getElementById('edit-file').value = '';
+  document.getElementById('editModal').classList.add('show');
+}
+
+function previewFotoEdit(input) {
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxSize = 500;
+      const ratio = Math.min(maxSize/img.width, maxSize/img.height, 1);
+      canvas.width  = Math.round(img.width  * ratio);
+      canvas.height = Math.round(img.height * ratio);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const b64 = canvas.toDataURL('image/jpeg', 0.78);
+      const prevImg = document.getElementById('edit-preview-img');
+      prevImg.src = b64; prevImg.style.display = 'block';
+      document.getElementById('edit-img').value = b64;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+async function salvarEdicao() {
+  const id    = document.getElementById('edit-id').value;
+  const nome  = document.getElementById('edit-nome').value.trim();
+  const preco = parseFloat(document.getElementById('edit-preco').value);
+  if (!nome || !preco) { showToast('Nome e preço obrigatórios!'); return; }
+
+  const idx = (data.produtos||[]).findIndex(x=>x.id===id);
+  if (idx === -1) return;
+
+  data.produtos[idx] = {
+    ...data.produtos[idx],
+    nome,
+    desc: document.getElementById('edit-desc').value.trim(),
+    preco,
+    loja: document.getElementById('edit-loja').value.trim() || null,
+    img:  document.getElementById('edit-img').value.trim()  || null
+  };
+
+  await writeBin(data);
+  renderProdutos();
+  renderAdminProdutos();
+  closeModal('editModal');
+  showToast(`✏️ ${nome} atualizado!`);
+}
+
+function previewFotoAdmin(input) {
+  if (!input.files || !input.files[0]) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      const maxSize = 500;
+      const ratio = Math.min(maxSize/img.width, maxSize/img.height, 1);
+      canvas.width  = Math.round(img.width  * ratio);
+      canvas.height = Math.round(img.height * ratio);
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+      const b64 = canvas.toDataURL('image/jpeg', 0.78);
+      document.getElementById('fa-preview-img').src = b64;
+      document.getElementById('fa-preview').style.display = 'block';
+      document.getElementById('fa-img').value = b64;
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(input.files[0]);
+}
+
+async function adicionarProduto() {
+  const nome = document.getElementById('fa-nome').value.trim();
+  const preco = parseFloat(document.getElementById('fa-preco').value);
+  if (!nome || !preco) { showToast('Nome e preço são obrigatórios!'); return; }
+  const p = {
+    id: 'prod_' + Date.now(),
+    nome,
+    desc: document.getElementById('fa-desc').value.trim(),
+    preco,
+    emoji: '🎁',
+    loja: document.getElementById('fa-loja').value.trim() || null,
+    img:  document.getElementById('fa-img').value.trim() || null
+  };
+  if (!data.produtos) data.produtos = [];
+  data.produtos.push(p);
+  await writeBin(data);
+  renderProdutos(); renderAdminProdutos();
+  document.getElementById('form-add').style.display = 'none';
+  showToast(`${p.emoji} ${p.nome} adicionado!`);
+}
+
+// ═══════════════════════════════════════
+//  HELPERS
+// ═══════════════════════════════════════
+function copyPix() {
+  const key = '61995692496';
+  if (navigator.clipboard) navigator.clipboard.writeText(key).then(()=>showToast('PIX copiado! 📋'));
+  else { const e=document.createElement('input');e.value=key;document.body.appendChild(e);e.select();document.execCommand('copy');document.body.removeChild(e);showToast('PIX copiado! 📋'); }
+}
+
+function fmt(v) { return 'R$ ' + parseFloat(v||0).toFixed(2).replace('.',','); }
+
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.modal-overlay').forEach(o=>o.addEventListener('click',e=>{if(e.target===o)o.classList.remove('show');}));
+
+let toastTimer;
+function showToast(msg) {
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
