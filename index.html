@@ -398,8 +398,9 @@ let pixItem = null;
 // ═══════════════════════════════════════
 async function readBin() {
   try {
-    const r = await fetch(BIN_URL + '?nocache=' + Date.now(), {
-      headers:{'X-Master-Key':BIN_KEY}
+    const r = await fetch(BIN_URL, {
+      headers:{'X-Master-Key':BIN_KEY},
+      cache: 'no-cache'
     });
     if (!r.ok) { console.warn('JSONBin status:', r.status); return null; }
     const json = await r.json();
