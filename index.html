@@ -645,7 +645,8 @@ function renderAdminProdutos() {
       </div>
       <button onclick="abrirEditar('${p.id}')" style="padding:4px 8px;background:#1565C0;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.7rem;font-weight:600;">✏️</button>
       ${!compra ? `<button class="btn-entregue" onclick="marcarEntregue('${p.id}')">✅</button>` : ''}
-      <button class="btn-liberar" onclick="liberarProduto('${p.id}')">🗑</button>
+      <button class="btn-liberar" onclick="liberarProduto('${p.id}')" title="Liberar compra">🔓</button>
+      <button onclick="excluirProduto('${p.id}')" style="padding:4px 8px;background:#b71c1c;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.7rem;font-weight:600;" title="Excluir produto">🗑</button>
     </div>`;
   }).join('');
 }
@@ -786,7 +787,16 @@ function previewFotoAdmin(input) {
   reader.readAsDataURL(input.files[0]);
 }
 
-async function adicionarProduto() {
+async function excluirProduto(id) {
+  const p = (data.produtos||[]).find(x=>x.id===id);
+  if (!p) return;
+  if (!confirm(`Excluir o produto "${p.nome}" permanentemente? Isso não pode ser desfeito.`)) return;
+  data.produtos = (data.produtos||[]).filter(x=>x.id!==id);
+  delete data.itens[id];
+  await writeBin(data);
+  renderProdutos(); renderAdminProdutos();
+  showToast(`🗑 "${p.nome}" excluído!`);
+}
   const nome = document.getElementById('fa-nome').value.trim();
   const preco = parseFloat(document.getElementById('fa-preco').value);
   if (!nome || !preco) { showToast('Nome e preço são obrigatórios!'); return; }
