@@ -645,7 +645,7 @@ function renderAdminProdutos() {
       </div>
       <button onclick="abrirEditar('${p.id}')" style="padding:4px 8px;background:#1565C0;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.7rem;font-weight:600;">✏️</button>
       ${!compra ? `<button class="btn-entregue" onclick="marcarEntregue('${p.id}')">✅</button>` : ''}
-      <button class="btn-liberar" onclick="liberarProduto('${p.id}')">🗑</button>
+      <button class="btn-liberar" onclick="excluirProduto('${p.id}')">🗑</button>
     </div>`;
   }).join('');
 }
@@ -688,6 +688,16 @@ async function marcarEntregue(id) {
   showToast('Marcado como entregue ✅');
 }
 
+async function excluirProduto(id) {
+  const p = (data.produtos||[]).find(x=>x.id===id);
+  if (!p) return;
+  if (!confirm('Excluir "' + p.nome + '" permanentemente?')) return;
+  data.produtos = (data.produtos||[]).filter(x=>x.id!==id);
+  delete data.itens[id];
+  await writeBin(data);
+  renderProdutos(); renderAdminProdutos();
+  showToast('Produto excluído!');
+}
 async function liberarProduto(id) {
   if (!confirm('Liberar este presente?')) return;
   delete data.itens[id];
