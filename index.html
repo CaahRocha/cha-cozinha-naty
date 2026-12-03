@@ -164,7 +164,7 @@ body{font-family:'Josefin Sans',sans-serif;background:#EDE5F5;color:var(--g1);}
   <img src="iniciais.png" class="logo" alt="L&N" />
   <h1>Chá de Cozinha</h1>
   <div class="sub">Luiz <span style="font-family:'Great Vibes',cursive;font-size:1.2em;">&#38;</span> Nathani</div>
-  <div class="data">13 · 02 · 2027</div>
+  <div class="data">06 · 02 · 2027</div>
 </div>
 
 <!-- ========== PIX BANNER ========== -->
@@ -398,23 +398,17 @@ let pixItem = null;
 // ═══════════════════════════════════════
 async function readBin() {
   try {
-    const r = await fetch(BIN_URL, {
-      headers:{'X-Master-Key':BIN_KEY},
-      cache: 'no-cache'
-    });
-    if (!r.ok) { console.warn('JSONBin status:', r.status); return null; }
-    const json = await r.json();
-    return json.record || null;
-  } catch(e) { console.error('readBin:', e); return null; }
+    const r = await fetch(BIN_URL, { headers:{'X-Master-Key':BIN_KEY} });
+    return (await r.json()).record || null;
+  } catch(e) { return null; }
 }
 async function writeBin(d) {
   try {
-    const r = await fetch(BIN_URL, { method:'PUT',
+    await fetch(BIN_URL, { method:'PUT',
       headers:{'Content-Type':'application/json','X-Master-Key':BIN_KEY},
       body: JSON.stringify(d)
     });
-    if (!r.ok) console.warn('writeBin status:', r.status);
-  } catch(e) { console.error('writeBin:', e); }
+  } catch(e) { console.error('Erro ao salvar',e); }
 }
 
 // ═══════════════════════════════════════
@@ -487,40 +481,39 @@ function renderVaquinha() {
 // ═══════════════════════════════════════
 function renderProdutos() {
   const grid = document.getElementById('produtos-grid');
-  try {
-    if (!data.produtos || data.produtos.length === 0) {
-      grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:#aaa;">Nenhum presente cadastrado ainda 💜</div>';
-      return;
-    }
-    grid.innerHTML = data.produtos.map(p => {
-      const compra = data.itens[p.id];
-      const comprado = compra && compra.status === 'comprado';
-      const imgHtml = p.img
-        ? `<img src="${p.img}" class="prod-img" alt="${p.nome}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-           <div class="prod-img-placeholder" style="display:none;">${p.emoji||'🎁'}</div>`
-        : `<div class="prod-img-placeholder">${p.emoji||'🎁'}</div>`;
-      const btns = comprado
-        ? `<div style="text-align:center;padding:4px 0;font-size:0.78rem;color:var(--verde);font-weight:700;">✅ Presenteado!</div>`
-        : `<div class="prod-btns">
-            ${p.loja ? `<a href="${p.loja}" target="_blank" class="btn-loja">🏪 Ver na Loja</a>` : ''}
-            <button class="btn-pix" onclick="abrirPix('${p.id}')">💜 Presentear via PIX</button>
-          </div>`;
-      return `<div class="prod-card">
-        ${imgHtml}
-        <span class="badge ${comprado?'comprado':'disponivel'}">${comprado?'✅ Comprado':'Disponível'}</span>
-        ${comprado ? `<div style="padding:4px 10px;background:var(--verde-cl);"><div style="font-size:0.72rem;color:var(--verde);font-weight:700;">💚 ${compra.nome}</div></div>` : ''}
-        <div class="prod-body">
-          <div class="prod-nome">${p.nome}</div>
-          <div class="prod-desc">${p.desc||''}</div>
-          <div class="prod-preco">R$ ${parseFloat(p.preco||0).toFixed(2).replace('.',',')}</div>
-          ${btns}
-        </div>
-      </div>`;
-    }).join('');
-  } catch(e) {
-    console.error('renderProdutos:', e);
-    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:#aaa;">Erro ao carregar. Recarregue a página.</div>';
+  if (!data.produtos || data.produtos.length === 0) {
+    grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:20px;color:#aaa;">Nenhum presente cadastrado ainda 💜</div>';
+    return;
   }
+
+  grid.innerHTML = data.produtos.map(p => {
+    const compra = data.itens[p.id];
+    const comprado = compra && compra.status === 'comprado';
+    const nome = comprado ? compra.nome : '';
+
+    const imgHtml = p.img
+      ? `<img src="${p.img}" class="prod-img" alt="${p.nome}" onerror="this.className='prod-img-placeholder';this.innerHTML='${p.emoji}';">`
+      : `<div class="prod-img-placeholder">${p.emoji||'🎁'}</div>`;
+
+    const btns = comprado
+      ? `<div style="text-align:center;padding:4px 0;font-size:0.78rem;color:var(--verde);font-weight:700;">✅ Presenteado!</div>`
+      : `<div class="prod-btns">
+          ${p.loja ? `<a href="${p.loja}" target="_blank" class="btn-loja">🏪 Ver na Loja</a>` : ''}
+          <button class="btn-pix" onclick="abrirPix('${p.id}')">💜 Presentear via PIX</button>
+        </div>`;
+
+    return `<div class="prod-card">
+      ${imgHtml}
+      <span class="badge ${comprado?'comprado':'disponivel'}">${comprado?'✅ Comprado':'Disponível'}</span>
+      ${comprado ? `<div style="padding:4px 10px;background:var(--verde-cl);"><div style="font-size:0.72rem;color:var(--verde);font-weight:700;">💚 ${nome}</div></div>` : ''}
+      <div class="prod-body">
+        <div class="prod-nome">${p.nome}</div>
+        <div class="prod-desc">${p.desc||''}</div>
+        <div class="prod-preco">${fmt(p.preco)}</div>
+        ${btns}
+      </div>
+    </div>`;
+  }).join('');
 }
 
 // ═══════════════════════════════════════
@@ -652,8 +645,7 @@ function renderAdminProdutos() {
       </div>
       <button onclick="abrirEditar('${p.id}')" style="padding:4px 8px;background:#1565C0;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.7rem;font-weight:600;">✏️</button>
       ${!compra ? `<button class="btn-entregue" onclick="marcarEntregue('${p.id}')">✅</button>` : ''}
-      <button class="btn-liberar" onclick="liberarProduto('${p.id}')" title="Liberar compra">🔓</button>
-      <button onclick="excluirProduto('${p.id}')" style="padding:4px 8px;background:#b71c1c;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.7rem;font-weight:600;" title="Excluir produto">🗑</button>
+      <button class="btn-liberar" onclick="liberarProduto('${p.id}')">🗑</button>
     </div>`;
   }).join('');
 }
@@ -794,16 +786,7 @@ function previewFotoAdmin(input) {
   reader.readAsDataURL(input.files[0]);
 }
 
-async function excluirProduto(id) {
-  const p = (data.produtos||[]).find(x=>x.id===id);
-  if (!p) return;
-  if (!confirm(`Excluir o produto "${p.nome}" permanentemente? Isso não pode ser desfeito.`)) return;
-  data.produtos = (data.produtos||[]).filter(x=>x.id!==id);
-  delete data.itens[id];
-  await writeBin(data);
-  renderProdutos(); renderAdminProdutos();
-  showToast(`🗑 "${p.nome}" excluído!`);
-}
+async function adicionarProduto() {
   const nome = document.getElementById('fa-nome').value.trim();
   const preco = parseFloat(document.getElementById('fa-preco').value);
   if (!nome || !preco) { showToast('Nome e preço são obrigatórios!'); return; }
