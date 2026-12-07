@@ -164,7 +164,7 @@ body{font-family:'Josefin Sans',sans-serif;background:#EDE5F5;color:var(--g1);}
   <img src="iniciais.png" class="logo" alt="L&N" />
   <h1>Chá de Cozinha</h1>
   <div class="sub">Luiz <span style="font-family:'Great Vibes',cursive;font-size:1.2em;">&#38;</span> Nathani</div>
-  <div class="data">06 · 02 · 2027</div>
+  <div class="data">13 · 02 · 2027</div>
 </div>
 
 <!-- ========== PIX BANNER ========== -->
@@ -554,7 +554,7 @@ async function confirmarPix() {
     return;
   }
 
-  if (fresh) { data.itens = fresh.itens || {}; data.vaquinha = fresh.vaquinha || data.vaquinha; }
+  if (fresh) { data.itens = fresh.itens || {}; data.vaquinha = fresh.vaquinha || data.vaquinha; data.produtos = fresh.produtos || data.produtos; }
   data.itens[pixItem.id] = { status:'comprado', nome, ts:Date.now() };
   await writeBin(data);
   closeModal('pixModal');
@@ -653,6 +653,8 @@ function renderAdminProdutos() {
 async function updateMeta() {
   const v = parseFloat(document.getElementById('admin-meta').value);
   if (!v || v <= 0) return;
+  const fresh = await readBin();
+  if (fresh) data = fresh;
   data.vaquinha.meta = v;
   await writeBin(data);
   renderVaquinha();
@@ -661,6 +663,8 @@ async function updateMeta() {
 
 async function updateVaqImg() {
   const url = document.getElementById('admin-vaq-img').value.trim();
+  const fresh = await readBin();
+  if (fresh) data = fresh;
   data.vaquinha.img = url;
   await writeBin(data);
   renderVaquinha();
@@ -799,6 +803,9 @@ async function adicionarProduto() {
     loja: document.getElementById('fa-loja').value.trim() || null,
     img:  document.getElementById('fa-img').value.trim() || null
   };
+  if (!data.produtos) data.produtos = [];
+  const freshBeforeAdd = await readBin();
+  if (freshBeforeAdd) { data.itens = freshBeforeAdd.itens || {}; data.vaquinha = freshBeforeAdd.vaquinha || data.vaquinha; data.produtos = freshBeforeAdd.produtos || data.produtos; }
   if (!data.produtos) data.produtos = [];
   data.produtos.push(p);
   await writeBin(data);
