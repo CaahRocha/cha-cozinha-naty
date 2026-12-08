@@ -392,6 +392,7 @@ const PRODUTOS_PADRAO = [
 // ═══════════════════════════════════════
 let data = { itens:{}, vaquinha:{meta:410,arrecadado:0,contribuicoes:[],img:null,loja:'https://www.mercadolivre.com.br/conjunto-jogo-panelas-ceramica-antiaderente-14-pecas-25mm/up/MLBU4366488403?pdp_filters=item_id%3AMLB7216082564'}, produtos:[] };
 let pixItem = null;
+let isWriting = false;
 
 // ═══════════════════════════════════════
 //  API JSONBIN
@@ -403,12 +404,16 @@ async function readBin() {
   } catch(e) { return null; }
 }
 async function writeBin(d) {
+  isWriting = true;
   try {
-    await fetch(BIN_URL, { method:'PUT',
+    const r = await fetch(BIN_URL, { method:'PUT',
       headers:{'Content-Type':'application/json','X-Master-Key':BIN_KEY},
       body: JSON.stringify(d)
     });
-  } catch(e) { console.error('Erro ao salvar',e); }
+    if (!r.ok) { showToast('❌ Erro ao salvar (' + r.status + '). Tente novamente!'); return false; }
+    return true;
+  } catch(e) { showToast('❌ Sem conexão. Tente novamente!'); console.error('Erro ao salvar',e); return false; }
+  finally { setTimeout(() => { isWriting = false; }, 3000); }
 }
 
 // ═══════════════════════════════════════
@@ -432,8 +437,9 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   // Atualiza a cada 20s para ver novos presentes em tempo real
   setInterval(async () => {
+    if (isWriting) return;
     const fresh = await readBin();
-    if (fresh) {
+    if (fresh && !isWriting) {
       data.itens    = fresh.itens    || {};
       data.vaquinha = fresh.vaquinha || data.vaquinha;
       data.produtos = fresh.produtos || data.produtos;
@@ -673,7 +679,11 @@ async function updateVaqImg() {
 
 async function removerContrib(idx) {
   if (!confirm('Remover esta contribuição?')) return;
-  const c = data.vaquinha.contribuicoes[idx];
+  const freshRC = await readBin();
+  if (freshRC) data = freshRC;
+  const contribs = data.vaquinha?.contribuicoes || [];
+  if (!contribs[idx]) { showToast('Contribuição não encontrada'); renderAdminContribs(); return; }
+  const c = contribs[idx];
   data.vaquinha.contribuicoes.splice(idx,1);
   data.vaquinha.arrecadado = Math.max(0,(data.vaquinha.arrecadado||0) - c.valor);
   await writeBin(data);
@@ -682,6 +692,8 @@ async function removerContrib(idx) {
 }
 
 async function marcarEntregue(id) {
+  const freshME = await readBin();
+  if (freshME) { data.itens = freshME.itens || {}; data.vaquinha = freshME.vaquinha || data.vaquinha; data.produtos = freshME.produtos || data.produtos; }
   if (!data.itens[id]) {
     const nome = prompt('Nome de quem entregou:');
     if (!nome) return;
@@ -694,6 +706,8 @@ async function marcarEntregue(id) {
 
 async function liberarProduto(id) {
   if (!confirm('Liberar este presente?')) return;
+  const freshLP = await readBin();
+  if (freshLP) { data.itens = freshLP.itens || {}; data.vaquinha = freshLP.vaquinha || data.vaquinha; data.produtos = freshLP.produtos || data.produtos; }
   delete data.itens[id];
   await writeBin(data);
   renderProdutos(); renderAdminProdutos();
@@ -748,6 +762,9 @@ async function salvarEdicao() {
   const nome  = document.getElementById('edit-nome').value.trim();
   const preco = parseFloat(document.getElementById('edit-preco').value);
   if (!nome || !preco) { showToast('Nome e preço obrigatórios!'); return; }
+
+  const freshSE = await readBin();
+  if (freshSE) { data.itens = freshSE.itens || {}; data.vaquinha = freshSE.vaquinha || data.vaquinha; data.produtos = freshSE.produtos || data.produtos; }
 
   const idx = (data.produtos||[]).findIndex(x=>x.id===id);
   if (idx === -1) return;
