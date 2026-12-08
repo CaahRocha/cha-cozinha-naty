@@ -651,7 +651,8 @@ function renderAdminProdutos() {
       </div>
       <button onclick="abrirEditar('${p.id}')" style="padding:4px 8px;background:#1565C0;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.7rem;font-weight:600;">✏️</button>
       ${!compra ? `<button class="btn-entregue" onclick="marcarEntregue('${p.id}')">✅</button>` : ''}
-      <button class="btn-liberar" onclick="liberarProduto('${p.id}')">🗑</button>
+      ${compra ? `<button class="btn-liberar" onclick="liberarProduto('${p.id}')">🔓</button>` : ''}
+      <button onclick="excluirProduto('${p.id}')" style="padding:4px 8px;background:#c62828;color:#fff;border:none;border-radius:4px;cursor:pointer;font-size:0.7rem;">🗑</button>
     </div>`;
   }).join('');
 }
@@ -712,6 +713,17 @@ async function liberarProduto(id) {
   await writeBin(data);
   renderProdutos(); renderAdminProdutos();
   showToast('Presente liberado 🔓');
+}
+
+async function excluirProduto(id) {
+  if (!confirm('Excluir este produto da lista de presentes?')) return;
+  const freshEX = await readBin();
+  if (freshEX) { data.itens = freshEX.itens || {}; data.vaquinha = freshEX.vaquinha || data.vaquinha; data.produtos = freshEX.produtos || data.produtos; }
+  data.produtos = (data.produtos || []).filter(p => p.id !== id);
+  delete data.itens[id];
+  await writeBin(data);
+  renderProdutos(); renderAdminProdutos();
+  showToast('Produto excluído 🗑️');
 }
 
 function toggleFormAdd() {
