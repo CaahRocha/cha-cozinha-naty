@@ -225,6 +225,17 @@
         margin-bottom: 14px;
       }
       .card.reserved .medallion { filter: grayscale(0.4); opacity: 0.8; }
+      .card-photo {
+        margin: -6px -4px 14px;
+        border-radius: 14px; overflow: hidden;
+        background: var(--header-1);
+        border: 1px solid var(--lilac-pale);
+      }
+      .card-photo img {
+        display: block; width: 100%; height: 190px;
+        object-fit: contain;
+      }
+      .card.reserved .card-photo img { filter: grayscale(0.4); opacity: 0.85; }
       .card h3 {
         margin: 0 0 5px;
         font-size: 21px; font-weight: 600; line-height: 1.25;
@@ -284,8 +295,30 @@
       .field input, .field textarea { width: 100%; }
       .field-row { display: flex; gap: 12px; }
       .field-row .field { flex: 1; }
-      .field-row .field.emoji-field { flex: 0 0 92px; }
-      .emoji-field input { text-align: center; font-size: 22px; }
+      .field-hint { margin: 6px 0 0; font-size: 13.5px; color: var(--muted); }
+      .photo-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+      .photo-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 46px; padding: 10px 18px;
+        border: 1px solid var(--lilac-soft); border-radius: 99px;
+        font-weight: 600; cursor: pointer;
+      }
+      .photo-btn:hover { background: var(--header-2); border-color: var(--lilac-deep); }
+      .file-input {
+        position: absolute; width: 1px; height: 1px;
+        opacity: 0; overflow: hidden; pointer-events: none;
+      }
+      .photo-preview {
+        margin-top: 10px; padding: 8px;
+        background: var(--header-1);
+        border: 1px solid var(--lilac-pale); border-radius: 14px;
+        text-align: center;
+      }
+      .photo-preview img {
+        display: block; width: 100%; max-height: 190px;
+        object-fit: contain; border-radius: 10px;
+      }
+      .photo-preview p { margin: 4px 0; font-size: 14px; color: var(--danger); }
       .form-error { display: none; color: var(--danger); font-size: 14.5px; margin: 0 0 12px; }
       .form-error.show { display: block; }
       .dialog-actions { display: flex; gap: 10px; margin-top: 20px; }
@@ -650,14 +683,21 @@
       <form id="form-item" class="dialog-body" novalidate>
         <h2 id="item-title">Adicionar presente</h2>
         <p class="hint">Preencha os dados do presente como ele vai aparecer na lista.</p>
-        <div class="field-row">
-          <div class="field emoji-field">
-            <label for="item-emoji">Emoji</label>
-            <input id="item-emoji" type="text" maxlength="8" placeholder="🎁" />
+        <div class="field">
+          <label for="item-name">Nome do presente</label>
+          <input id="item-name" type="text" maxlength="80" placeholder="Ex.: Air Fryer" required />
+        </div>
+        <div class="field">
+          <label for="item-foto">Foto do presente</label>
+          <div class="photo-picker">
+            <label class="btn-gold photo-btn" for="item-foto">📷 Escolher foto</label>
+            <input id="item-foto" class="file-input" type="file" accept="image/*" />
+            <button type="button" id="btn-remove-foto" class="btn-ghost btn-small" hidden>Remover foto</button>
           </div>
-          <div class="field">
-            <label for="item-name">Nome do presente</label>
-            <input id="item-name" type="text" maxlength="80" placeholder="Ex.: Air Fryer" required />
+          <p class="field-hint">Escolha uma foto da galeria ou tire na hora. Sem foto, o cartão mostra um presentinho 🎁.</p>
+          <div class="photo-preview" id="item-photo-preview" hidden>
+            <img id="item-photo-img" alt="Prévia da foto do presente" />
+            <p id="item-photo-msg" hidden></p>
           </div>
         </div>
         <div class="field">
@@ -738,6 +778,8 @@
       var metaVaquinha = META_PADRAO;
       var vaquinhaReady = false;
       var vaquinhaSignature = "";
+      var imagemColumnMissing = false;
+      var itemImagemAtual = "";
 
       /* ── Utilidades ──────────────────────────────────────────────────── */
       function $(id) { return document.getElementById(id); }
@@ -810,6 +852,7 @@
           descricao: String(raw.descricao || ""),
           preco: Number(raw.preco) || 0,
           emoji: String(raw.emoji || "🎁"),
+          imagem: raw.imagem ? String(raw.imagem) : "",
           loja: raw.loja ? String(raw.loja) : "",
           reservado_por: raw.reservado_por ? String(raw.reservado_por) : null,
           criado_em: raw.created_at || raw.criado_em || null
@@ -927,14 +970,30 @@
 
       function saveItem(data, id) {
         if (SHARED) {
-          if (id) {
-            return api("/rest/v1/itens_cha?id=eq." + encodeURIComponent(id), {
-              method: "PATCH", body: data, prefer: "return=representation"
+          var request = function (payload) {
+            if (id) {
+              return api("/rest/v1/itens_cha?id=eq." + encodeURIComponent(id), {
+                method: "PATCH", body: payload, prefer: "return=representation"
+              }, true);
+            }
+            return api("/rest/v1/itens_cha", {
+              method: "POST", body: payload, prefer: "return=representation"
             }, true);
-          }
-          return api("/rest/v1/itens_cha", {
-            method: "POST", body: data, prefer: "return=representation"
-          }, true);
+          };
+          return request(data).catch(function (err) {
+            /* Se a coluna imagem ainda não existir na tabela itens_cha,
+               salva o presente sem a foto em vez de quebrar o cadastro. */
+            var msg = String((err && err.message) || "");
+            if (!("imagem" in data) || !/imagem|PGRST204|schema cache|column/i.test(msg)) {
+              throw err;
+            }
+            imagemColumnMissing = true;
+            var fallback = {};
+            Object.keys(data).forEach(function (key) {
+              if (key !== "imagem") fallback[key] = data[key];
+            });
+            return request(fallback);
+          });
         }
         var list = readLocal();
         if (id) {
@@ -944,13 +1003,15 @@
               list[i].descricao = data.descricao;
               list[i].preco = data.preco;
               list[i].emoji = data.emoji;
+              list[i].imagem = data.imagem || "";
               list[i].loja = data.loja || "";
             }
           }
         } else {
           list.push(normalize({
             id: newId(), nome: data.nome, descricao: data.descricao,
-            preco: data.preco, emoji: data.emoji, loja: data.loja || "", reservado_por: null,
+            preco: data.preco, emoji: data.emoji, imagem: data.imagem || "",
+            loja: data.loja || "", reservado_por: null,
             criado_em: new Date().toISOString()
           }));
         }
@@ -1197,7 +1258,12 @@
         var reserved = Boolean(item.reservado_por);
         var html = "";
         html += '<article class="card' + (reserved ? " reserved" : "") + '">';
-        html += '<div class="medallion" aria-hidden="true">' + esc(item.emoji || "🎁") + "</div>";
+        if (item.imagem && /^(https?:\/\/|data:image\/)/i.test(item.imagem)) {
+          html += '<div class="card-photo"><img src="' + esc(item.imagem) +
+            '" alt="Foto de ' + esc(item.nome) + '" loading="lazy" /></div>';
+        } else {
+          html += '<div class="medallion" aria-hidden="true">🎁</div>';
+        }
         html += "<h3>" + esc(item.nome) + "</h3>";
         if (item.descricao) html += '<p class="desc">' + esc(item.descricao) + "</p>";
         else html += '<p class="desc"></p>';
@@ -1255,6 +1321,17 @@
           return;
         }
         area.innerHTML = '<div class="grid">' + list.map(cardHtml).join("") + "</div>";
+        /* Foto que não carrega vira o presentinho padrão, sem quebrar o cartão. */
+        area.querySelectorAll(".card-photo img").forEach(function (img) {
+          function fallback() {
+            var box = img.parentNode;
+            box.className = "medallion";
+            box.setAttribute("aria-hidden", "true");
+            box.textContent = "🎁";
+          }
+          img.addEventListener("error", fallback);
+          if (img.complete && img.naturalWidth === 0 && img.getAttribute("src")) fallback();
+        });
       }
 
       function renderError(err) {
@@ -1290,6 +1367,7 @@
               descricao: item.descricao,
               preco_aproximado: item.preco,
               emoji: item.emoji,
+              imagem: item.imagem || "",
               loja: item.loja || "",
               reservado_por: item.reservado_por
             };
@@ -1306,6 +1384,102 @@
         setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
         toast("Backup baixado com " + items.length + " presente(s). 💾", "success");
       }
+
+      /* ── Foto do presente: escolher do aparelho, reduzir e guardar ───── */
+      function updatePhotoPreview() {
+        var box = $("item-photo-preview");
+        var img = $("item-photo-img");
+        var msg = $("item-photo-msg");
+        $("btn-remove-foto").hidden = !itemImagemAtual;
+        if (!itemImagemAtual || !/^(https?:\/\/|data:image\/)/i.test(itemImagemAtual)) {
+          box.hidden = true;
+          img.removeAttribute("src");
+          return;
+        }
+        box.hidden = false;
+        msg.hidden = true;
+        img.hidden = false;
+        img.onerror = function () {
+          img.hidden = true;
+          msg.textContent = "Não consegui mostrar essa foto. Tente escolher outra.";
+          msg.hidden = false;
+        };
+        img.onload = function () { img.hidden = false; msg.hidden = true; };
+        if (img.getAttribute("src") !== itemImagemAtual) img.src = itemImagemAtual;
+      }
+
+      function showPhotoError(text) {
+        var box = $("item-photo-preview");
+        box.hidden = false;
+        $("item-photo-img").hidden = true;
+        var msg = $("item-photo-msg");
+        msg.textContent = text;
+        msg.hidden = false;
+      }
+
+      /* Reduz a foto no navegador (máx. 900px, JPEG) e devolve um data URL
+         leve, para guardar direto na coluna imagem sem precisar de bucket. */
+      function compressPhoto(file) {
+        return new Promise(function (resolve, reject) {
+          var reader = new FileReader();
+          reader.onerror = function () { reject(new Error("leitura")); };
+          reader.onload = function () {
+            var img = new Image();
+            img.onerror = function () { reject(new Error("formato")); };
+            img.onload = function () {
+              try {
+                var maxSide = 900;
+                var quality = 0.82;
+                var dataUrl = "";
+                for (var attempt = 0; attempt < 4; attempt++) {
+                  var scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+                  var canvas = document.createElement("canvas");
+                  canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+                  canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+                  var ctx = canvas.getContext("2d");
+                  ctx.fillStyle = "#ffffff";
+                  ctx.fillRect(0, 0, canvas.width, canvas.height);
+                  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                  dataUrl = canvas.toDataURL("image/jpeg", quality);
+                  if (dataUrl.length <= 700000) break;
+                  maxSide = Math.round(maxSide * 0.75);
+                  quality = Math.max(0.6, quality - 0.1);
+                }
+                resolve(dataUrl);
+              } catch (e) {
+                reject(e);
+              }
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      $("item-foto").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        if (file.type && file.type.indexOf("image/") !== 0) {
+          showPhotoError("Esse arquivo não é uma foto. Escolha uma imagem da galeria.");
+          return;
+        }
+        showPhotoError("Preparando a foto…");
+        $("item-photo-msg").style.color = "var(--muted)";
+        compressPhoto(file).then(function (dataUrl) {
+          $("item-photo-msg").style.color = "";
+          itemImagemAtual = dataUrl;
+          updatePhotoPreview();
+        }).catch(function () {
+          $("item-photo-msg").style.color = "";
+          showPhotoError("Não consegui usar essa foto neste aparelho. Tente outra foto (JPG ou PNG).");
+        });
+      });
+
+      $("btn-remove-foto").addEventListener("click", function () {
+        itemImagemAtual = "";
+        updatePhotoPreview();
+      });
 
       /* ── Ações dos cartões ───────────────────────────────────────────── */
       function findItem(id) {
@@ -1334,7 +1508,8 @@
           $("item-title").textContent = "Editar presente";
           $("item-name").value = item.nome;
           $("item-desc").value = item.descricao;
-          $("item-emoji").value = item.emoji;
+          itemImagemAtual = item.imagem || "";
+          updatePhotoPreview();
           $("item-price").value = item.preco ? String(item.preco).replace(".", ",") : "";
           $("item-loja").value = item.loja || "";
           $("item-error").className = "form-error";
@@ -1441,20 +1616,27 @@
           errorEl.className = "form-error show";
           return;
         }
+        var existing = editingId ? findItem(editingId) : null;
         var data = {
           nome: name,
           descricao: $("item-desc").value.trim(),
           preco: Math.round(price * 100) / 100,
-          emoji: $("item-emoji").value.trim() || "🎁",
+          emoji: (existing && existing.emoji) || "🎁",
+          imagem: itemImagemAtual || null,
           loja: $("item-loja").value.trim()
         };
         var submit = $("item-submit");
+        imagemColumnMissing = false;
         setBusy(submit, true, "Salvando…");
         saveItem(data, editingId)
           .then(function () {
             setBusy(submit, false);
             closeDialog($("dlg-item"));
-            toast(editingId ? "Presente atualizado. ✨" : "Presente adicionado à lista. ✨", "success");
+            if (imagemColumnMissing && data.imagem) {
+              toast("Presente salvo 💜, mas a foto ainda não pôde ser guardada. Avise a Carol!", "error");
+            } else {
+              toast(editingId ? "Presente atualizado. ✨" : "Presente adicionado à lista. ✨", "success");
+            }
             editingId = null;
             return loadItems(false);
           })
@@ -1628,7 +1810,8 @@
         $("item-title").textContent = "Adicionar presente";
         $("item-name").value = "";
         $("item-desc").value = "";
-        $("item-emoji").value = "";
+        itemImagemAtual = "";
+        updatePhotoPreview();
         $("item-price").value = "";
         $("item-loja").value = "";
         $("item-error").className = "form-error";
