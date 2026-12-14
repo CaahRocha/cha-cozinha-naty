@@ -204,49 +204,49 @@
 
       /* ── Cartões ───────────────────────────────────────────────────────── */
       .grid {
-        display: grid; gap: 16px;
-        grid-template-columns: repeat(auto-fill, minmax(min(100%, 252px), 1fr));
+        display: grid; gap: 20px;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
       }
+      /* Card do presente igual ao card da vaquinha: foto grande no topo,
+         nome em destaque, descrição, preço e botões embaixo. */
       .card {
         background: var(--card);
         border: 1px solid var(--lilac-pale);
-        border-radius: var(--radius);
-        padding: 22px 20px 18px;
+        border-radius: 24px;
+        padding: 0;
+        overflow: hidden;
         display: flex; flex-direction: column;
         box-shadow: var(--shadow);
       }
       .card.reserved { border-color: var(--lilac-soft); }
-      .medallion {
-        width: 64px; height: 64px; border-radius: 50%;
-        display: grid; place-items: center;
-        font-size: 32px; line-height: 1;
-        background: radial-gradient(circle at 35% 30%, var(--header-1), var(--lilac-pale));
-        border: 1px solid var(--lilac-soft);
-        margin-bottom: 14px;
-      }
-      .card.reserved .medallion { filter: grayscale(0.4); opacity: 0.8; }
-      .card-photo {
-        margin: -6px -4px 14px;
-        border-radius: 14px; overflow: hidden;
-        background: var(--header-1);
-        border: 1px solid var(--lilac-pale);
-      }
+      .card-photo { background: #faf7f2; }
       .card-photo img {
-        display: block; width: 100%; height: 190px;
-        object-fit: contain;
+        display: block; width: 100%;
+        aspect-ratio: 4 / 3;
+        object-fit: cover;
       }
       .card.reserved .card-photo img { filter: grayscale(0.4); opacity: 0.85; }
+      .card-photo-empty {
+        aspect-ratio: 4 / 3;
+        display: grid; place-items: center;
+        font-size: 76px; line-height: 1;
+        background: linear-gradient(180deg, var(--header-1), var(--lilac-pale));
+      }
+      .card.reserved .card-photo-empty { filter: grayscale(0.4); opacity: 0.8; }
+      .card-body {
+        padding: 22px 24px 24px;
+        display: flex; flex-direction: column; flex: 1;
+      }
       .card h3 {
-        margin: 0 0 5px;
-        font-size: 21px; font-weight: 600; line-height: 1.25;
+        margin: 0 0 6px;
+        font-size: 23px; font-weight: 600; line-height: 1.3;
       }
       .card .desc { margin: 0; color: var(--muted); font-size: 15.5px; flex: 1; }
       .price-row {
-        display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
-        margin: 16px 0 14px; padding-top: 14px;
-        border-top: 1px dashed var(--lilac-pale);
+        display: flex; align-items: center; justify-content: space-between; gap: 10px;
+        margin: 18px 0 16px;
       }
-      .price { font-size: 21px; font-weight: 600; color: var(--lilac-darker); }
+      .price { font-size: 22px; font-weight: 700; color: var(--lilac-darker); }
       .price small { display: block; font-size: 11.5px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
       .badge {
         font-size: 12.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
@@ -564,8 +564,12 @@
           <button type="button" id="btn-logout" class="btn-ghost">Sair da área</button>
         </div>
         <p style="margin: 14px 0 0">
-          Com a área aberta, cada cartão ganha os botões de editar, liberar
-          reserva e excluir.
+          Os presentes que já estão na lista são <strong>modelo</strong>: em
+          cada cartão, toque em <strong>Editar</strong> para trocar a foto
+          (da galeria do celular), o nome, a descrição, o preço e o link da
+          loja — ou em <strong>Excluir</strong> para tirar da lista. Para
+          presente novo, toque em <strong>Adicionar presente</strong> e
+          preencha do mesmo jeito. 💜
         </p>
         <div class="admin-vaquinha">
           <h3>🍲 Vaquinha do Jogo de Panelas</h3>
@@ -682,11 +686,7 @@
     <dialog id="dlg-item" aria-labelledby="item-title">
       <form id="form-item" class="dialog-body" novalidate>
         <h2 id="item-title">Adicionar presente</h2>
-        <p class="hint">Preencha os dados do presente como ele vai aparecer na lista.</p>
-        <div class="field">
-          <label for="item-name">Nome do presente</label>
-          <input id="item-name" type="text" maxlength="80" placeholder="Ex.: Air Fryer" required />
-        </div>
+        <p class="hint">Foto, nome, descrição, preço e o link de onde acha — é assim que o presente aparece na lista, igual ao jogo de panelas.</p>
         <div class="field">
           <label for="item-foto">Foto do presente</label>
           <div class="photo-picker">
@@ -694,11 +694,15 @@
             <input id="item-foto" class="file-input" type="file" accept="image/*" />
             <button type="button" id="btn-remove-foto" class="btn-ghost btn-small" hidden>Remover foto</button>
           </div>
-          <p class="field-hint">Escolha uma foto da galeria ou tire na hora. Sem foto, o cartão mostra um presentinho 🎁.</p>
+          <p class="field-hint">Carregue a foto da galeria do celular ou tire na hora — ela aparece grande no topo do cartão. Sem foto, fica um presentinho 🎁 no lugar.</p>
           <div class="photo-preview" id="item-photo-preview" hidden>
             <img id="item-photo-img" alt="Prévia da foto do presente" />
             <p id="item-photo-msg" hidden></p>
           </div>
+        </div>
+        <div class="field">
+          <label for="item-name">Nome do presente</label>
+          <input id="item-name" type="text" maxlength="80" placeholder="Ex.: Air Fryer" required />
         </div>
         <div class="field">
           <label for="item-desc">Descrição</label>
@@ -710,8 +714,8 @@
           <input id="item-price" type="text" inputmode="decimal" placeholder="Ex.: 249,90" />
         </div>
         <div class="field">
-          <label for="item-loja">Link da loja (opcional)</label>
-          <input id="item-loja" type="url" maxlength="500" placeholder="https://…" />
+          <label for="item-loja">Link da loja — onde acha (opcional)</label>
+          <input id="item-loja" type="url" maxlength="500" placeholder="Cole o link da loja: https://…" />
         </div>
         <p class="form-error" id="item-error"></p>
         <div class="dialog-actions">
@@ -1256,17 +1260,21 @@
 
       function cardHtml(item) {
         var reserved = Boolean(item.reservado_por);
+        var lojaBtn = (item.loja && /^https?:\/\//i.test(item.loja))
+          ? '<a class="btn-loja" target="_blank" rel="noopener" href="' +
+            esc(item.loja) + '">🏪 Ver na loja</a>'
+          : "";
         var html = "";
         html += '<article class="card' + (reserved ? " reserved" : "") + '">';
         if (item.imagem && /^(https?:\/\/|data:image\/)/i.test(item.imagem)) {
           html += '<div class="card-photo"><img src="' + esc(item.imagem) +
             '" alt="Foto de ' + esc(item.nome) + '" loading="lazy" /></div>';
         } else {
-          html += '<div class="medallion" aria-hidden="true">🎁</div>';
+          html += '<div class="card-photo-empty" aria-hidden="true">🎁</div>';
         }
+        html += '<div class="card-body">';
         html += "<h3>" + esc(item.nome) + "</h3>";
-        if (item.descricao) html += '<p class="desc">' + esc(item.descricao) + "</p>";
-        else html += '<p class="desc"></p>';
+        html += '<p class="desc">' + esc(item.descricao || "") + "</p>";
         html += '<div class="price-row"><div class="price">' +
           (item.preco > 0 ? esc(formatPrice(item.preco)) : "—") +
           "</div>";
@@ -1276,14 +1284,12 @@
         html += "</div>";
         if (reserved) {
           html += '<p class="reserved-by">✅ Presenteado!<br>💚 <b>' + esc(item.reservado_por) + "</b></p>";
+          if (lojaBtn) html += '<div class="prod-btns" style="margin-top:10px">' + lojaBtn + "</div>";
         } else {
           html += '<div class="prod-btns">';
-          if (item.loja && /^https?:\/\//i.test(item.loja)) {
-            html += '<a class="btn-loja" target="_blank" rel="noopener" href="' +
-              esc(item.loja) + '">🏪 Ver na Loja</a>';
-          }
           html += '<button type="button" class="btn-primary reserve-btn" data-action="reserve" data-id="' +
             esc(item.id) + '">💜 Presentear via PIX</button>';
+          html += lojaBtn;
           html += "</div>";
         }
         if (isAdmin) {
@@ -1292,10 +1298,10 @@
           if (reserved) {
             html += '<button type="button" class="btn-small" data-action="release" data-id="' + esc(item.id) + '">Liberar reserva</button>';
           }
-          html += '<button type="button" class="btn-small btn-danger" data-action="delete" data-id="' + esc(item.id) + '">Excluir</button>';
+          html += '<button type="button" class="btn-small btn-danger" data-action="delete" data-id="' + esc(item.id) + '">🗑 Excluir</button>';
           html += "</div>";
         }
-        html += "</article>";
+        html += "</div></article>";
         return html;
       }
 
@@ -1325,7 +1331,7 @@
         area.querySelectorAll(".card-photo img").forEach(function (img) {
           function fallback() {
             var box = img.parentNode;
-            box.className = "medallion";
+            box.className = "card-photo-empty";
             box.setAttribute("aria-hidden", "true");
             box.textContent = "🎁";
           }
