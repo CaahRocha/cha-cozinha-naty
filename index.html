@@ -456,6 +456,28 @@
       }
       .admin-contrib-item .ai-info { flex: 1; }
       .admin-contrib-item .ai-status { color: var(--ok); font-weight: 600; }
+      .event-card {
+        max-width: 520px; margin: 18px auto 0;
+        background: rgba(255,255,255,0.72); border: 1px solid var(--lilac-soft);
+        border-radius: var(--radius); padding: 16px 20px; box-shadow: var(--shadow);
+      }
+      .event-card .event-when { margin: 0; font-size: 21px; font-weight: 700; color: var(--lilac-darker); }
+      .event-card .event-where { margin: 2px 0 0; font-size: 18px; font-weight: 600; }
+      .event-card .event-note { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+      .sugerir-wrap { text-align: center; margin: 22px 0 4px; }
+      .sugerir-wrap p { margin: 8px auto 0; max-width: 520px; color: var(--muted); font-size: 15.5px; }
+      .admin-sugestoes { margin-top: 18px; padding-top: 16px; border-top: 1px dashed var(--lilac-soft); }
+      .admin-sugestoes h3 {
+        margin: 0 0 10px; font-size: 14px; letter-spacing: 0.22em;
+        text-transform: uppercase; color: var(--lilac-darker);
+      }
+      .admin-sug-item {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+        padding: 10px 2px; border-bottom: 1px solid var(--header-2); font-size: 15.5px;
+      }
+      .admin-sug-item .ai-info { flex: 1 1 220px; }
+      .admin-sug-item .ai-status { color: var(--muted); }
+      .admin-sug-item a { color: var(--lilac-darker); font-weight: 600; word-break: break-all; }
 
       @media (max-width: 560px) {
         header { padding: 28px 14px 24px; margin-top: 12px; }
@@ -477,7 +499,11 @@
              onerror="if(!this.dataset.fbk){this.dataset.fbk=1;this.src='iniciais.png';}else{this.onerror=null;this.src='https://raw.githubusercontent.com/CaahRocha/cha-cozinha-naty/main/iniciais.png';}" />
         <h1>Chá de Cozinha</h1>
         <p class="couple">Luiz <span class="amp">&amp;</span> Nathani</p>
-        <p class="event-date">13 · 02 · 2027</p>
+        <div class="event-card">
+          <p class="event-when">13 de fevereiro de 2027, às 12h</p>
+          <p class="event-where">IBVAL - Valparaíso</p>
+          <p class="event-note">Os convites do casamento serão entregues no chá de cozinha 💜</p>
+        </div>
         <div class="rule" aria-hidden="true">❦</div>
       </header>
 
@@ -541,6 +567,11 @@
       <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
       <p class="progress-label" id="progress-label"></p>
 
+      <div class="sugerir-wrap">
+        <button type="button" id="btn-sugerir" class="btn-primary">💡 Sugerir um presente</button>
+        <p>Quer dar algo que não está na lista? Sugere aqui: a Naty avalia e, se aprovar, entra na lista já reservado no seu nome. 💜</p>
+      </div>
+
       <div class="controls">
         <div class="search">
           <input id="search" type="search" placeholder="Buscar presente…" aria-label="Buscar presente" />
@@ -579,6 +610,10 @@
             <button type="button" id="btn-save-meta" class="btn-primary btn-small">Salvar meta</button>
           </div>
           <div id="admin-contribs"></div>
+        </div>
+        <div class="admin-sugestoes">
+          <h3>💡 Sugestões de presentes</h3>
+          <div id="admin-sugestoes"><p class="contrib-empty">Carregando sugestões…</p></div>
         </div>
       </section>
 
@@ -662,6 +697,37 @@
     </dialog>
 
     <!-- Diálogo: login da Naty -->
+    <!-- Diálogo: sugerir um presente -->
+    <dialog id="dlg-sugestao" aria-labelledby="sugestao-title">
+      <form id="form-sugestao" class="dialog-body" novalidate>
+        <h2 id="sugestao-title">Sugerir um presente</h2>
+        <p class="hint">Conta pra Naty o que você quer dar. Se ela aprovar, o presente entra na lista já reservado no seu nome. 💜</p>
+        <div class="field">
+          <label for="sug-nome">Seu nome</label>
+          <input id="sug-nome" type="text" maxlength="60" autocomplete="name"
+                 placeholder="Ex.: Tia Maria" required />
+        </div>
+        <div class="field">
+          <label for="sug-presente">Presente que você quer dar</label>
+          <input id="sug-presente" type="text" maxlength="80"
+                 placeholder="Ex.: Jogo de panelas de pressão" required />
+        </div>
+        <div class="field">
+          <label for="sug-preco">Preço aproximado (R$) — opcional</label>
+          <input id="sug-preco" type="text" inputmode="decimal" placeholder="Ex.: 249,90" />
+        </div>
+        <div class="field">
+          <label for="sug-link">Link da loja — opcional</label>
+          <input id="sug-link" type="url" maxlength="500" placeholder="Cole o link: https://…" />
+        </div>
+        <p class="form-error" id="sugestao-error"></p>
+        <div class="dialog-actions">
+          <button type="button" class="btn-ghost" data-close>Voltar</button>
+          <button type="submit" class="btn-primary" id="sugestao-submit">💜 Enviar sugestão</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog id="dlg-login" aria-labelledby="login-title">
       <form id="form-login" class="dialog-body" novalidate>
         <h2 id="login-title">Área da Naty</h2>
@@ -783,6 +849,9 @@
       var vaquinhaReady = false;
       var vaquinhaSignature = "";
       var imagemColumnMissing = false;
+      var sugestoes = [];
+      var sugestoesErro = "";
+      var LOCAL_SUGESTOES_KEY = "cha-de-cozinha-da-naty-sugestoes-v1";
       var itemImagemAtual = "";
 
       /* ── Utilidades ──────────────────────────────────────────────────── */
@@ -1015,7 +1084,7 @@
           list.push(normalize({
             id: newId(), nome: data.nome, descricao: data.descricao,
             preco: data.preco, emoji: data.emoji, imagem: data.imagem || "",
-            loja: data.loja || "", reservado_por: null,
+            loja: data.loja || "", reservado_por: data.reservado_por || null,
             criado_em: new Date().toISOString()
           }));
         }
@@ -1216,6 +1285,101 @@
         }).join("");
       }
 
+      /* ── Sugestões de presentes ──────────────────────────────────────── */
+      function readLocalSugestoes() {
+        try {
+          var parsed = JSON.parse(window.localStorage.getItem(LOCAL_SUGESTOES_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      }
+
+      function writeLocalSugestoes() {
+        try { window.localStorage.setItem(LOCAL_SUGESTOES_KEY, JSON.stringify(sugestoes)); }
+        catch (e) { /* sem armazenamento neste aparelho */ }
+      }
+
+      function tabelaSugestoesFaltando(err) {
+        var msg = String((err && err.message) || "");
+        return /sugestoes_cha|PGRST205|schema cache|does not exist|relation/i.test(msg);
+      }
+
+      function addSugestao(data) {
+        if (SHARED) {
+          /* return=minimal: convidado só insere, não lê as sugestões. */
+          return api("/rest/v1/sugestoes_cha", {
+            method: "POST", body: data, prefer: "return=minimal"
+          });
+        }
+        data.id = newId();
+        data.status = "pendente";
+        sugestoes = readLocalSugestoes();
+        sugestoes.push(data);
+        writeLocalSugestoes();
+        return Promise.resolve();
+      }
+
+      function loadSugestoes() {
+        if (!isAdmin) return Promise.resolve();
+        if (!SHARED) {
+          sugestoes = readLocalSugestoes().filter(function (x) { return x.status === "pendente"; });
+          sugestoesErro = "";
+          renderAdminSugestoes();
+          return Promise.resolve();
+        }
+        return api("/rest/v1/sugestoes_cha?select=*&status=eq.pendente&order=created_at.asc", {}, true)
+          .then(function (rows) {
+            sugestoes = rows || [];
+            sugestoesErro = "";
+            renderAdminSugestoes();
+          })
+          .catch(function (err) {
+            sugestoes = [];
+            sugestoesErro = tabelaSugestoesFaltando(err)
+              ? "A tabela de sugestões ainda não foi criada no Supabase. A Carol precisa colar o SQL das sugestões uma vez no SQL Editor — depois disso, as sugestões aparecem aqui."
+              : "Não consegui carregar as sugestões agora: " + err.message;
+            renderAdminSugestoes();
+          });
+      }
+
+      function renderAdminSugestoes() {
+        var el = $("admin-sugestoes");
+        if (!el) return;
+        if (sugestoesErro) {
+          el.innerHTML = '<p class="contrib-empty">' + esc(sugestoesErro) + "</p>";
+          return;
+        }
+        if (!sugestoes.length) {
+          el.innerHTML = '<p class="contrib-empty">Nenhuma sugestão esperando avaliação. 💜</p>';
+          return;
+        }
+        el.innerHTML = sugestoes.map(function (x) {
+          var preco = Number(x.preco) > 0 ? " · " + formatPrice(x.preco) : "";
+          var link = x.link
+            ? '<div><a href="' + esc(x.link) + '" target="_blank" rel="noopener">Ver na loja</a></div>'
+            : "";
+          return '<div class="admin-sug-item"><div class="ai-info">' +
+            "<div><strong>" + esc(x.presente) + "</strong></div>" +
+            '<div class="ai-status">Sugestão de ' + esc(x.nome) + esc(preco) + "</div>" + link +
+            "</div>" +
+            '<button type="button" class="btn-small btn-primary" data-aprovar-sug="' + esc(x.id) + '">✅ Aprovar</button>' +
+            '<button type="button" class="btn-small btn-danger" data-recusar-sug="' + esc(x.id) + '">Recusar</button>' +
+            "</div>";
+        }).join("");
+      }
+
+      function marcarSugestao(id, status) {
+        if (SHARED) {
+          return api("/rest/v1/sugestoes_cha?id=eq." + encodeURIComponent(id), {
+            method: "PATCH", body: { status: status }, prefer: "return=representation"
+          }, true);
+        }
+        var todas = readLocalSugestoes();
+        todas.forEach(function (x) { if (x.id === id) x.status = status; });
+        sugestoes = todas;
+        writeLocalSugestoes();
+        return Promise.resolve();
+      }
+
       function copyPix() {
         function done() { toast("PIX copiado! 📋", "success"); }
         function fallback() {
@@ -1358,6 +1522,7 @@
           : "Área aberta neste aparelho.";
         $("btn-seed").hidden = items.length !== 0;
         renderAdminContribs();
+        loadSugestoes().catch(function () {});
       }
 
       /* ── Backup ──────────────────────────────────────────────────────── */
@@ -1776,6 +1941,111 @@
           });
       });
 
+      /* ── Sugestões: ações ────────────────────────────────────────────── */
+      $("btn-sugerir").addEventListener("click", function () {
+        $("sug-nome").value = "";
+        $("sug-presente").value = "";
+        $("sug-preco").value = "";
+        $("sug-link").value = "";
+        $("sugestao-error").className = "form-error";
+        openDialog("dlg-sugestao", "sug-nome");
+      });
+
+      $("form-sugestao").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var nome = $("sug-nome").value.trim();
+        var presente = $("sug-presente").value.trim();
+        var errorEl = $("sugestao-error");
+        if (!nome) {
+          errorEl.textContent = "Por favor, informe seu nome! 👆";
+          errorEl.className = "form-error show";
+          $("sug-nome").focus();
+          return;
+        }
+        if (!presente) {
+          errorEl.textContent = "Conta qual presente você quer dar! 👆";
+          errorEl.className = "form-error show";
+          $("sug-presente").focus();
+          return;
+        }
+        var rawPreco = $("sug-preco").value.trim();
+        var precoText = rawPreco.indexOf(",") !== -1
+          ? rawPreco.replace(/\./g, "").replace(",", ".")
+          : rawPreco;
+        var preco = precoText ? parseFloat(precoText) : null;
+        if (precoText && (isNaN(preco) || preco < 0)) {
+          errorEl.textContent = "Preço inválido — use algo como 249,90, ou deixe em branco.";
+          errorEl.className = "form-error show";
+          return;
+        }
+        var link = $("sug-link").value.trim();
+        if (link && !/^https?:\/\//i.test(link)) link = "https://" + link;
+        var submit = $("sugestao-submit");
+        setBusy(submit, true, "Enviando…");
+        addSugestao({
+          nome: nome,
+          presente: presente,
+          preco: preco === null ? null : Math.round(preco * 100) / 100,
+          link: link || null
+        }).then(function () {
+          setBusy(submit, false);
+          closeDialog($("dlg-sugestao"));
+          toast("💜 Obrigada, " + nome + "! Sua sugestão foi pra Naty avaliar.", "success");
+        }).catch(function (err) {
+          setBusy(submit, false);
+          errorEl.textContent = tabelaSugestoesFaltando(err)
+            ? "As sugestões abrem daqui a pouquinho. Tenta de novo mais tarde, tá? 💜"
+            : "Não consegui enviar agora: " + err.message;
+          errorEl.className = "form-error show";
+        });
+      });
+
+      $("admin-sugestoes").addEventListener("click", function (event) {
+        var aprovar = event.target.closest("[data-aprovar-sug]");
+        var recusar = event.target.closest("[data-recusar-sug]");
+        var button = aprovar || recusar;
+        if (!button) return;
+        var id = button.getAttribute(aprovar ? "data-aprovar-sug" : "data-recusar-sug");
+        var sugestao = null;
+        sugestoes.forEach(function (x) { if (x.id === id) sugestao = x; });
+        if (!sugestao) return;
+        if (recusar) {
+          setBusy(button, true, "Recusando…");
+          marcarSugestao(id, "recusada")
+            .then(function () { return loadSugestoes(); })
+            .then(function () { toast("Sugestão de " + sugestao.nome + " recusada.", "success"); })
+            .catch(function (err) {
+              setBusy(button, false);
+              toast("Não consegui recusar: " + err.message, "error");
+            });
+          return;
+        }
+        setBusy(button, true, "Aprovando…");
+        saveItem({
+          nome: sugestao.presente,
+          descricao: "Sugestão de " + sugestao.nome,
+          preco: Number(sugestao.preco) || 0,
+          emoji: "🎁",
+          imagem: null,
+          loja: sugestao.link || "",
+          reservado_por: sugestao.nome
+        }, null).then(function () {
+          return marcarSugestao(id, "aprovada").catch(function () {
+            /* O presente já entrou na lista; não aprovar de novo p/ não duplicar. */
+            sugestoes = sugestoes.filter(function (x) { return x.id !== id; });
+            renderAdminSugestoes();
+            toast("Presente entrou na lista, mas não consegui marcar a sugestão como aprovada. Não aprove de novo.", "error");
+          });
+        }).then(function () {
+          return Promise.all([loadItems(false), loadSugestoes()]);
+        }).then(function () {
+          toast("✅ “" + sugestao.presente + "” entrou na lista, reservado para " + sugestao.nome + ".", "success");
+        }).catch(function (err) {
+          setBusy(button, false);
+          toast("Não consegui aprovar: " + err.message, "error");
+        });
+      });
+
       /* ── Controles ───────────────────────────────────────────────────── */
       document.querySelectorAll(".pill").forEach(function (pill) {
         pill.addEventListener("click", function () {
@@ -1858,6 +2128,7 @@
         if (document.hidden || anyDialogOpen()) return;
         loadItems(true).catch(function () {});
         loadVaquinha().catch(function () {});
+        if (isAdmin) loadSugestoes().catch(function () {});
       }, 30000);
 
       /* No modo local, outra aba do mesmo aparelho também atualiza a lista. */
